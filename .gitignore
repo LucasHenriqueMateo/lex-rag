@@ -1,0 +1,80 @@
+# ===== Segredos e variáveis de ambiente =====
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# ===== Arquivos de instrução do Claude (NÃO COMMITAR) =====
+CLAUDE.md
+ARCHITECTURE.md
+ROADMAP.md
+BOAS_PRATICAS.md
+.claude/
+
+# ===== Storage do Qdrant local =====
+qdrant_db/
+*.qdrant
+
+# ===== Dados brutos (regeráveis via download_data.py) =====
+data/raw/
+data/processed/
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+*.whl
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# uv
+.python-version
+
+# ===== Caches de ferramentas =====
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+
+# ===== Jupyter =====
+.ipynb_checkpoints/
+*-checkpoint.ipynb
+
+# ===== IDEs =====
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ===== Logs =====
+*.log
+logs/
+
+# ===== Outputs de avaliação =====
+evaluation/resultados/
+evaluation/*.csv
+
+# ===== Streamlit secrets (caso use) =====
+.streamlit/secrets.toml
+
+# ===== Arquivos temporários =====
+*.tmp
+*.bak
+*.orig
