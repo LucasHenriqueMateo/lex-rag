@@ -1,4 +1,5 @@
 """Singleton do embedder BGE-M3 via HuggingFace."""
+
 from __future__ import annotations
 
 from functools import lru_cache

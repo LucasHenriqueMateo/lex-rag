@@ -1,4 +1,5 @@
 """Carrega arquivos .md do corpus e produz Documents com metadados."""
+
 from __future__ import annotations
 
 from pathlib import Path

@@ -1,4 +1,5 @@
 """Divide Documents em chunks preservando fronteiras de artigo."""
+
 from __future__ import annotations
 
 import re

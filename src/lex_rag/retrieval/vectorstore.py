@@ -1,4 +1,5 @@
 """Wrapper para Qdrant em modo embedded local."""
+
 from __future__ import annotations
 
 import hashlib

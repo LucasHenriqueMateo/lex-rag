@@ -1,4 +1,5 @@
 """Executa o pipeline de ingestão no Qdrant local."""
+
 from __future__ import annotations
 
 import sys

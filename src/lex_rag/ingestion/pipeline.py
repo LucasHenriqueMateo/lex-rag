@@ -1,4 +1,5 @@
 """Orquestra o pipeline completo de ingestão: load → chunk → embed → upsert."""
+
 from __future__ import annotations
 
 import hashlib
@@ -31,7 +32,9 @@ def run_ingestion(raw_dir: Path, recreate: bool = False) -> None:
 
     documents = load_documents(raw_dir)
     if not documents:
-        logger.error("Nenhum documento encontrado em {dir}. Rode download_data.py primeiro.", dir=raw_dir)
+        logger.error(
+            "Nenhum documento encontrado em {dir}. Rode download_data.py primeiro.", dir=raw_dir
+        )
         return
 
     if not recreate and _all_hashes_match(client, settings.qdrant_collection, raw_dir, documents):
@@ -78,7 +81,9 @@ def _all_hashes_match(client, collection_name: str, raw_dir: Path, documents) ->
         # Busca um ponto desta fonte para comparar o hash
         results = client.scroll(
             collection_name,
-            scroll_filter=Filter(must=[FieldCondition(key="source_id", match=MatchValue(value=source_id))]),
+            scroll_filter=Filter(
+                must=[FieldCondition(key="source_id", match=MatchValue(value=source_id))]
+            ),
             limit=1,
             with_payload=True,
         )
