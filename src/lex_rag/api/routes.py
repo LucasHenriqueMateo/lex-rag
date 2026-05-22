@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Request
 
-from lex_rag.api.schemas import Citation, HealthResponse, QueryRequest, QueryResponse
+from lex_rag.api.schemas import Citation, HealthResponse, QueryRequest, QueryResponse, WebCitation
 from lex_rag.config import Settings
 from lex_rag.generation.chain import answer
 
@@ -70,4 +70,10 @@ async def query(request: Request, body: QueryRequest) -> QueryResponse:
         raise HTTPException(status_code=400, detail=str(e)) from e
 
     citations = [Citation(**c) for c in result["citations"]]
-    return QueryResponse(answer=result["answer"], citations=citations)
+    web_citations = [WebCitation(**c) for c in result["web_citations"]]
+    return QueryResponse(
+        answer=result["answer"],
+        citations=citations,
+        web_citations=web_citations,
+        answer_source=result["answer_source"],
+    )

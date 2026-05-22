@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     llm_provider: Literal["gemini", "groq"] = "gemini"
     google_api_key: str = ""
     groq_api_key: str = ""
+    tavily_api_key: str = ""
+    similarity_threshold: float = 0.45
     api_host: str = "127.0.0.1"
     api_port: int = 8000
     data_raw_dir: Path = Path("data/raw")

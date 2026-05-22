@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel
 
 
@@ -23,9 +25,19 @@ class Citation(BaseModel):
     score: float
 
 
+class WebCitation(BaseModel):
+    id: int
+    title: str
+    url: str
+    snippet: str
+    score: float
+
+
 class QueryResponse(BaseModel):
     answer: str
     citations: list[Citation]
+    web_citations: list[WebCitation]
+    answer_source: Literal["documents", "web"]
 
 
 class HealthResponse(BaseModel):

@@ -37,3 +37,36 @@ def format_context(retrieved_docs: list[dict]) -> str:
 
         parts.append(f"[{i}] ({ref})\n{doc['text']}")
     return "\n\n".join(parts)
+
+
+WEB_SYSTEM_PROMPT_TEMPLATE = """\
+Você é um assistente geral. A pergunta do usuário não encontrou correspondência \
+suficiente na base de legislação brasileira indexada.
+
+Responda usando as informações das fontes web abaixo.
+
+Regras:
+- Informe no início da resposta que ela foi obtida via busca web, não da legislação \
+indexada. Use exatamente esta frase como primeira linha: \
+"Informacao nao encontrada nos documentos. Resposta obtida via busca web:"
+- Cite as fontes usando o ID entre colchetes, ex: [0], [2].
+- Se as fontes web não contiverem a resposta, diga isso claramente.
+- Use linguagem clara e acessível.
+
+Fontes web:
+{context}
+
+Pergunta: {question}"""
+
+WEB_PROMPT = ChatPromptTemplate.from_template(WEB_SYSTEM_PROMPT_TEMPLATE)
+
+
+def format_web_context(results: list[dict]) -> str:
+    """Formata os resultados web em texto enumerado para o prompt."""
+    parts = []
+    for i, r in enumerate(results):
+        title = r.get("title", "Sem título")
+        url = r.get("url", "")
+        content = r.get("content", "")
+        parts.append(f"[{i}] {title}\nURL: {url}\n{content}")
+    return "\n\n".join(parts)

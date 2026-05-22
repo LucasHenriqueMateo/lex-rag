@@ -5,7 +5,7 @@ from __future__ import annotations
 import httpx
 import streamlit as st
 
-from lex_rag.ui.components import render_citation_card, render_message
+from lex_rag.ui.components import render_citation_card, render_message, render_web_citation_card
 from lex_rag.ui.theme import inject_css
 
 st.set_page_config(
@@ -144,14 +144,21 @@ if question := st.chat_input("Digite sua pergunta sobre a legislação..."):
         st.markdown(response["answer"])
 
         if response.get("citations"):
-            st.markdown("##### Fontes citadas")
+            st.markdown("##### Fontes na legislacao")
             for cit in response["citations"]:
                 render_citation_card(cit)
+
+        if response.get("web_citations"):
+            st.markdown("##### Fontes web")
+            for cit in response["web_citations"]:
+                render_web_citation_card(cit)
 
     st.session_state.messages.append(
         {
             "role": "assistant",
             "content": response["answer"],
             "citations": response.get("citations", []),
+            "web_citations": response.get("web_citations", []),
+            "answer_source": response.get("answer_source", "documents"),
         }
     )

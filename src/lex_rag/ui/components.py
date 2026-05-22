@@ -34,6 +34,26 @@ def render_citation_card(citation: dict) -> None:
     st.markdown(html, unsafe_allow_html=True)
 
 
+def render_web_citation_card(citation: dict) -> None:
+    """Card visual para uma citação de fonte web."""
+    score_badge = (
+        f"<span style='float:right;color:#888;font-size:0.8rem;'>"
+        f"score {citation['score']:.2f}</span>"
+    )
+    snippet = citation["snippet"][:400]
+    if len(citation["snippet"]) > 400:
+        snippet += "..."
+
+    html = f"""
+    <div class="citation-card" style="border-left: 3px solid #4a9eff;">
+        <div class="citation-meta">[{citation["id"]}] {citation["title"]} {score_badge}</div>
+        <div class="citation-text">{snippet}</div>
+        <a class="citation-url" href="{citation["url"]}" target="_blank">Fonte web →</a>
+    </div>
+    """
+    st.markdown(html, unsafe_allow_html=True)
+
+
 def render_message(role: str, content: str, citations: list | None = None) -> None:
     """Renderiza uma mensagem do histórico com citações se houver."""
     with st.chat_message(role):
