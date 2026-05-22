@@ -1,0 +1,18 @@
+{"question": "Quais são os direitos básicos do consumidor segundo o CDC?", "expected_sources": ["CDC"], "expected_article": "Art. 6"}
+{"question": "O que a LGPD diz sobre consentimento de dados de menores de idade?", "expected_sources": ["LGPD"], "expected_article": "Art. 14"}
+{"question": "Quais hipóteses caracterizam justa causa para demissão pela CLT?", "expected_sources": ["CLT"], "expected_article": "Art. 482"}
+{"question": "Quais são os fundamentos da República Federativa do Brasil?", "expected_sources": ["CF88"], "expected_article": "Art. 1"}
+{"question": "O que é habeas corpus e quando pode ser utilizado?", "expected_sources": ["CF88"], "expected_article": "Art. 5"}
+{"question": "Quais são as bases legais para tratamento de dados pessoais na LGPD?", "expected_sources": ["LGPD"], "expected_article": "Art. 7"}
+{"question": "O que configura crime de homicídio simples no Código Penal?", "expected_sources": ["CP"], "expected_article": "Art. 121"}
+{"question": "Quais são os requisitos para um contrato ser válido segundo o Código Civil?", "expected_sources": ["CC"], "expected_article": "Art. 104"}
+{"question": "O que é o Marco Civil da Internet e quais princípios ele estabelece?", "expected_sources": ["MCI"], "expected_article": "Art. 2"}
+{"question": "Quais são os direitos do trabalhador em caso de demissão sem justa causa?", "expected_sources": ["CLT"], "expected_article": "Art. 477"}
+{"question": "O que diz a Constituição sobre educação como direito social?", "expected_sources": ["CF88"], "expected_article": "Art. 6"}
+{"question": "Quais são as hipóteses de nulidade de um contrato no Código Civil?", "expected_sources": ["CC"], "expected_article": "Art. 166"}
+{"question": "Quais infrações administrativas prevê a LGPD e quais são as sanções?", "expected_sources": ["LGPD"], "expected_article": "Art. 52"}
+{"question": "O que a Lei de Licitações define como dispensa de licitação?", "expected_sources": ["LL"], "expected_article": "Art. 75"}
+{"question": "Quais são os crimes contra a honra previstos no Código Penal?", "expected_sources": ["CP"], "expected_article": "Art. 138"}
+{"question": "O que é direito de arrependimento nas compras realizadas fora do estabelecimento comercial?", "expected_sources": ["CDC"], "expected_article": "Art. 49"}
+{"question": "Quais são as modalidades de licitação previstas na Lei 14.133/2021?", "expected_sources": ["LL"], "expected_article": "Art. 28"}
+{"question": "O que a CLT estabelece sobre jornada de trabalho máxima?", "expected_sources": ["CLT"], "expected_article": "Art. 58"}
