@@ -18,8 +18,15 @@ def web_search(query: str, max_results: int = 5) -> list[dict]:
         Lista de dicts com 'title', 'url', 'content' e 'score'.
         Retorna lista vazia se a chave Tavily não estiver configurada.
     """
-    # Import local para não quebrar o módulo quando a lib não está instalada
+    import os  # noqa: PLC0415
+
+    import certifi  # noqa: PLC0415
     from tavily import TavilyClient  # noqa: PLC0415
+
+    # PostgreSQL (e outros apps Windows) pode sobrescrever SSL_CERT_FILE com
+    # um caminho inválido. Forçamos o bundle do certifi para garantir HTTPS.
+    os.environ["SSL_CERT_FILE"] = certifi.where()
+    os.environ["REQUESTS_CA_BUNDLE"] = certifi.where()
 
     settings = Settings()
 
