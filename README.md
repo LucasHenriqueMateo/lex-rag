@@ -1,27 +1,61 @@
 # Lex RAG
 
-Sistema de consulta a legislação brasileira (Constituição Federal, Códigos Civil, Penal e do Consumidor, CLT, LGPD, Marco Civil e Lei de Licitações) com respostas baseadas em recuperação aumentada por geração (RAG).
+Sistema de consulta a legislação brasileira (Constituição Federal, CDC, CLT, LGPD, entre outras) com respostas geradas por LLM e rastreáveis até o artigo de origem. Quando a pergunta está fora do corpus jurídico indexado, o sistema detecta automaticamente e recai para busca web via Tavily, citando as fontes encontradas.
+
+## Demonstração
+
+Pergunta fora do corpus — resposta via busca web:
+
+![Fallback para busca web](screenshots/screenshot-1.png)
+
+Pergunta sobre o corpus — resposta com citações da legislação:
+
+![Resposta via documentos indexados](screenshots/screenshot-2.png)
 
 ## Como funciona
 
-A pergunta é convertida em embeddings com BGE-M3 e buscada num índice vetorial local (Qdrant embedded). Os trechos mais relevantes são enviados para o Gemini 2.5 Flash junto com instruções para citar os artigos usados na resposta. Cada resposta inclui referências rastreáveis ao portal do Planalto.
+A pergunta é convertida em embeddings com BGE-M3 e buscada no índice vetorial local (Qdrant embedded). Os trechos mais relevantes são enviados para o Gemini 2.5 Flash com instruções para citar os artigos usados. Se o LLM indicar que o contexto é insuficiente, o pipeline detecta essa sinalização e aciona busca web via Tavily, retornando a resposta com fontes online diferenciadas na UI.
 
-Arquitetura detalhada e decisões técnicas: [docs/arquitetura.md](docs/arquitetura.md).
+Decisões de arquitetura e fluxo completo: [docs/arquitetura.md](docs/arquitetura.md).
+
+## Corpus
+
+8 leis indexadas, obtidas diretamente do portal oficial do Planalto:
+
+| ID | Lei |
+|---|---|
+| CF88 | Constituição Federal de 1988 |
+| CC | Código Civil (Lei 10.406/2002) |
+| CDC | Código de Defesa do Consumidor (Lei 8.078/1990) |
+| CLT | Consolidação das Leis do Trabalho (Decreto-Lei 5.452/1943) |
+| LGPD | Lei Geral de Proteção de Dados (Lei 13.709/2018) |
+| MCI | Marco Civil da Internet (Lei 12.965/2014) |
+| LL | Lei de Licitações (Lei 14.133/2021) |
+| CP | Código Penal (Decreto-Lei 2.848/1940) |
 
 ## Rodar localmente
 
-Requer Python 3.11+ e `uv`. Obtenha uma chave em [Google AI Studio](https://aistudio.google.com) (free tier, sem cartão).
+Requer Python 3.11+ e [`uv`](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync
-cp .env.example .env   # preencher GOOGLE_API_KEY
-uv run python scripts/download_data.py
-uv run python scripts/ingest.py         # ~10 min na primeira vez (CPU)
-uv run python scripts/start_api.py &    # API em :8000
-uv run streamlit run src/lex_rag/ui/app.py
+cp .env.example .env
 ```
 
-Para usar Groq em vez do Gemini, defina `LLM_PROVIDER=groq` e `GROQ_API_KEY` no `.env`.
+Preencha as chaves no `.env`:
+
+| Variável | Onde obter | Obrigatório |
+|---|---|---|
+| `GOOGLE_API_KEY` | [Google AI Studio](https://aistudio.google.com) — free tier, 1500 req/dia | Sim (ou Groq) |
+| `GROQ_API_KEY` | [console.groq.com](https://console.groq.com) — free tier, 30 req/min | Só se `LLM_PROVIDER=groq` |
+| `TAVILY_API_KEY` | [app.tavily.com](https://app.tavily.com) — free tier, 1000 buscas/mês | Para o fallback web |
+
+```bash
+uv run python scripts/download_data.py    # baixa o corpus do Planalto
+uv run python scripts/ingest.py           # indexa no Qdrant local (~10 min, CPU)
+uv run python scripts/start_api.py &      # API em :8000
+uv run streamlit run src/lex_rag/ui/app.py
+```
 
 ## Exemplos de pergunta
 
@@ -33,9 +67,9 @@ Para usar Groq em vez do Gemini, defina `LLM_PROVIDER=groq` e `GROQ_API_KEY` no 
 
 ## Stack
 
-Python 3.11, Qdrant (embedded local), BGE-M3 para embeddings (via sentence-transformers), Gemini 2.5 Flash como LLM (Groq Llama 3.3 como alternativa), LangChain LCEL para orquestração, FastAPI + Uvicorn, Streamlit, pydantic-settings, loguru, uv.
+Python 3.11, Qdrant (embedded local, sem Docker), BGE-M3 para embeddings via `sentence-transformers`, Gemini 2.5 Flash como LLM principal (Groq Llama 3.3 70B como alternativa selecionável), Tavily para fallback de busca web, LangChain LCEL para orquestração, FastAPI + Uvicorn para a camada de API, Streamlit para a UI, `pydantic-settings`, `loguru`, `uv`.
 
-## Rodar os testes
+## Testes
 
 ```bash
 uv run pytest -v
