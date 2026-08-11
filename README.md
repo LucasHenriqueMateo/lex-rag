@@ -1,75 +1,116 @@
 # Lex RAG
 
-Sistema de consulta a legislação brasileira (Constituição Federal, CDC, CLT, LGPD, entre outras) com respostas geradas por LLM e rastreáveis até o artigo de origem. Quando a pergunta está fora do corpus jurídico indexado, o sistema detecta automaticamente e recai para busca web via Tavily, citando as fontes encontradas.
+![Python](https://img.shields.io/badge/python-3.11%2B-blue) ![Qdrant](https://img.shields.io/badge/vector%20store-Qdrant-DC244C) ![Gemini](https://img.shields.io/badge/LLM-Gemini%202.5%20Flash-4285F4) ![Fallback](https://img.shields.io/badge/fallback-web%20search-orange)
 
-## Demonstração
+**A RAG system for querying Brazilian legislation — every answer is traceable to the exact source article. When a question falls outside the indexed legal corpus, the system detects it automatically and falls back to live web search, citing its sources.**
 
-Pergunta fora do corpus — resposta via busca web:
+## Table of Contents
 
-![Fallback para busca web](screenshots/screenshot-1.png)
+- [Why this project](#why-this-project)
+- [Demo](#demo)
+- [How it works](#how-it-works)
+- [Indexed corpus](#indexed-corpus)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Example questions](#example-questions)
+- [Testing](#testing)
 
-Pergunta sobre o corpus — resposta com citações da legislação:
+## Why this project
 
-![Resposta via documentos indexados](screenshots/screenshot-2.png)
+Generic LLMs hallucinate legal citations. This system constrains every answer to a locally-indexed corpus of actual Brazilian statutes and forces the model to cite the specific article it drew from — and, critically, it knows when it *doesn't* know: if the retrieved context is insufficient, it says so and automatically falls back to a live web search instead of guessing, clearly labeling those answers as coming from an external source rather than the legal corpus.
 
-## Como funciona
+## Demo
 
-A pergunta é convertida em embeddings com BGE-M3 e buscada no índice vetorial local (Qdrant embedded). Os trechos mais relevantes são enviados para o Gemini 2.5 Flash com instruções para citar os artigos usados. Se o LLM indicar que o contexto é insuficiente, o pipeline detecta essa sinalização e aciona busca web via Tavily, retornando a resposta com fontes online diferenciadas na UI.
+![Out-of-corpus question ("Is 2026 an election year in Brazil?") — the system detects the corpus has no answer and falls back to Tavily web search, citing web sources with relevance scores](./screenshots/screenshot-1.png)
 
-Decisões de arquitetura e fluxo completo: [docs/arquitetura.md](docs/arquitetura.md).
+![In-corpus question about the LGPD's rules for processing sensitive data without consent — answered with a direct citation to Article 11 of Law 13.709/2018](./screenshots/screenshot-2.png)
 
-## Corpus
+## How it works
 
-8 leis indexadas, obtidas diretamente do portal oficial do Planalto:
+```mermaid
+flowchart TD
+    Q[User question] --> EMB["Embed with BGE-M3"]
+    EMB --> QD[("Qdrant vector index<br/>8 Brazilian laws, embedded/local")]
+    QD --> CTX[Top-k relevant articles]
+    CTX --> LLM["Gemini 2.5 Flash<br/>generates answer, cites articles"]
+    LLM --> CHECK{Context sufficient?}
+    CHECK -->|Yes| ANS1[Answer with legislation citations]
+    CHECK -->|"No — LLM flags insufficient context"| WEB["Tavily web search fallback"]
+    WEB --> ANS2["Answer with online sources<br/>(visually flagged as non-corpus in the UI)"]
+```
 
-| ID | Lei |
+The question is embedded with **BGE-M3** and searched against a local, embedded **Qdrant** vector index (no Docker required). The most relevant excerpts are sent to **Gemini 2.5 Flash** with instructions to cite the specific articles used. If the model signals the retrieved context is insufficient, the pipeline detects that signal and triggers a **Tavily** web search instead, returning an answer with online sources visually distinguished in the UI from corpus-backed ones.
+
+Full architecture decisions: [`docs/arquitetura.md`](./docs/arquitetura.md).
+
+## Indexed corpus
+
+8 statutes, sourced directly from the official [Planalto](https://www.planalto.gov.br) government portal:
+
+| Code | Law |
 |---|---|
-| CF88 | Constituição Federal de 1988 |
-| CC | Código Civil (Lei 10.406/2002) |
-| CDC | Código de Defesa do Consumidor (Lei 8.078/1990) |
-| CLT | Consolidação das Leis do Trabalho (Decreto-Lei 5.452/1943) |
-| LGPD | Lei Geral de Proteção de Dados (Lei 13.709/2018) |
-| MCI | Marco Civil da Internet (Lei 12.965/2014) |
-| LL | Lei de Licitações (Lei 14.133/2021) |
-| CP | Código Penal (Decreto-Lei 2.848/1940) |
+| CF88 | Federal Constitution of 1988 |
+| CC | Civil Code (Law 10.406/2002) |
+| CDC | Consumer Protection Code (Law 8.078/1990) |
+| CLT | Consolidated Labor Laws (Decree-Law 5.452/1943) |
+| LGPD | General Data Protection Law (Law 13.709/2018) |
+| MCI | Brazilian Internet Civil Framework (Law 12.965/2014) |
+| LL | Public Procurement Law (Law 14.133/2021) |
+| CP | Penal Code (Decree-Law 2.848/1940) |
 
-## Rodar localmente
+## Tech stack
 
-Requer Python 3.11+ e [`uv`](https://docs.astral.sh/uv/).
+| Concern | Choice |
+|---|---|
+| Language | Python 3.11 |
+| Vector store | Qdrant (embedded, local — no Docker) |
+| Embeddings | BGE-M3 via `sentence-transformers` |
+| LLM (primary) | Gemini 2.5 Flash |
+| LLM (alternative) | Groq Llama 3.3 70B (selectable) |
+| Web fallback | Tavily |
+| Orchestration | LangChain LCEL |
+| API | FastAPI + Uvicorn |
+| UI | Streamlit |
+| Config / logging | pydantic-settings, loguru |
+| Tooling | uv |
+
+## Getting started
+
+**Prerequisites**: Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
+git clone https://github.com/LucasHenriqueMateo/lex-rag.git
+cd lex-rag
 uv sync
 cp .env.example .env
 ```
 
-Preencha as chaves no `.env`:
+Fill in the keys in `.env`:
 
-| Variável | Onde obter | Obrigatório |
+| Variable | Get it at | Required |
 |---|---|---|
-| `GOOGLE_API_KEY` | [Google AI Studio](https://aistudio.google.com) — free tier, 1500 req/dia | Sim (ou Groq) |
-| `GROQ_API_KEY` | [console.groq.com](https://console.groq.com) — free tier, 30 req/min | Só se `LLM_PROVIDER=groq` |
-| `TAVILY_API_KEY` | [app.tavily.com](https://app.tavily.com) — free tier, 1000 buscas/mês | Para o fallback web |
+| `GOOGLE_API_KEY` | Google AI Studio — free tier, 1,500 req/day | Yes (or Groq) |
+| `GROQ_API_KEY` | console.groq.com — free tier, 30 req/min | Only if `LLM_PROVIDER=groq` |
+| `TAVILY_API_KEY` | app.tavily.com — free tier, 1,000 searches/month | For the web fallback |
 
 ```bash
-uv run python scripts/download_data.py    # baixa o corpus do Planalto
-uv run python scripts/ingest.py           # indexa no Qdrant local (~10 min, CPU)
-uv run python scripts/start_api.py &      # API em :8000
+uv run python scripts/download_data.py    # downloads the corpus from Planalto
+uv run python scripts/ingest.py           # indexes into local Qdrant (~10 min, CPU)
+uv run python scripts/start_api.py &      # API on :8000
 uv run streamlit run src/lex_rag/ui/app.py
 ```
 
-## Exemplos de pergunta
+## Example questions
 
-- Quais são os direitos básicos do consumidor segundo o CDC?
-- O que a LGPD diz sobre consentimento de dados de menores?
-- Quais hipóteses caracterizam justa causa pela CLT?
-- O que é habeas corpus e quando pode ser utilizado?
-- Quais são as modalidades de licitação previstas na Lei 14.133/2021?
+> The system answers in Portuguese, the language of the source legislation. Questions below are translated to English for readability.
 
-## Stack
+- "What are consumers' basic rights under the CDC?"
+- "What does the LGPD say about consent for minors' data?"
+- "Which conditions constitute 'just cause' termination under the CLT?"
+- "What is *habeas corpus* and when can it be used?"
+- "What procurement modalities does Law 14.133/2021 provide for?"
 
-Python 3.11, Qdrant (embedded local, sem Docker), BGE-M3 para embeddings via `sentence-transformers`, Gemini 2.5 Flash como LLM principal (Groq Llama 3.3 70B como alternativa selecionável), Tavily para fallback de busca web, LangChain LCEL para orquestração, FastAPI + Uvicorn para a camada de API, Streamlit para a UI, `pydantic-settings`, `loguru`, `uv`.
-
-## Testes
+## Testing
 
 ```bash
 uv run pytest -v
